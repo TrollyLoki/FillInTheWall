@@ -38,6 +38,7 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     compileOnly(libs.com.github.koca2000.noteblockapi)
     compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.4.0-SNAPSHOT")
+    compileOnly("net.trollyloki.holodeck:api:0.8")
 
     paperweight.paperDevBundle("1.21.11-R0.1-SNAPSHOT")
 }

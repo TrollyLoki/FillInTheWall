@@ -17,6 +17,7 @@ import com.articreep.fillinthewall.multiplayer.Pregame;
 import com.articreep.fillinthewall.commands.PregameSettingsMenu;
 import com.articreep.fillinthewall.playerinfo.InventoryMenus;
 import net.kyori.adventure.text.Component;
+import net.trollyloki.holodeck.api.Holodeck;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -28,6 +29,7 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
@@ -43,6 +45,7 @@ public final class FillInTheWall extends JavaPlugin implements Listener {
     public static final String NO_COLLISION_TEAM_NAME = "fitw_no_collision";
     private static Scoreboard blankScoreboard;
     private static FillInTheWall instance = null;
+    private static Holodeck holodeck = null;
     private FileConfiguration playingFieldConfig;
     private final Set<Entity> displays = new HashSet<>();
     private final NamespacedKey interactionKey = new NamespacedKey(this, "singleplayerPortal");
@@ -56,6 +59,13 @@ public final class FillInTheWall extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         instance = this;
+
+        RegisteredServiceProvider<Holodeck> provider = Bukkit.getServicesManager().getRegistration(Holodeck.class);
+        if (provider != null) {
+            holodeck = provider.getProvider();
+            getSLF4JLogger().info("Holodeck service found - Holodeck program integration enabled");
+        }
+
         RegisterPlayingField registerPlayingField = new RegisterPlayingField();
         PregameSettingsMenu settingsMenu = new PregameSettingsMenu();
         getCommand("fillinthewall").setExecutor(new FITWCommand());
@@ -262,9 +272,19 @@ public final class FillInTheWall extends JavaPlugin implements Listener {
         if (!entity.getPersistentDataContainer().has(interactionKey, PersistentDataType.STRING)) return;
         String string = entity.getPersistentDataContainer().getOrDefault(interactionKey, PersistentDataType.STRING, "");
         if (string.equals("SINGLEPLAYER")) {
-            event.getPlayer().teleport(multiplayerDisplay.getLocation());
+            if (holodeck != null) {
+                long singleplayerProgramId = getConfig().getLong("singleplayer-portal.program-id");
+                holodeck.viewProgram(singleplayerProgramId, event.getPlayer());
+            } else {
+                event.getPlayer().teleport(multiplayerDisplay.getLocation());
+            }
         } else if (string.equals("MULTIPLAYER")) {
-            event.getPlayer().teleport(singleplayerDisplay.getLocation());
+            if (holodeck != null) {
+                long multiplayerProgramId = getConfig().getLong("multiplayer-portal.program-id");
+                holodeck.viewProgram(multiplayerProgramId, event.getPlayer());
+            } else {
+                event.getPlayer().teleport(singleplayerDisplay.getLocation());
+            }
         }
     }
 

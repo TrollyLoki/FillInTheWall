@@ -2,7 +2,7 @@ name: FillInTheWall
 version: '1.1'
 main: com.articreep.fillinthewall.FillInTheWall
 api-version: '1.20'
-softdepend: [NoteBlockAPI]
+softdepend: [NoteBlockAPI, Holodeck]
 commands:
   fillinthewall:
     description: testing commands

@@ -1,9 +1,11 @@
 singleplayer-portal:
   enabled: true
   text: 'Right-click me to go to the singleplayer lobby'
+  program-id:
 multiplayer-portal:
   enabled: true
   text: 'Right-click me to go to the multiplayer lobby'
+  program-id:
 
 leaderboards:
   enabled: true
